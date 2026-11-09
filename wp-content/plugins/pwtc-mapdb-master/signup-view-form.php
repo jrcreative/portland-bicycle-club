@@ -761,7 +761,7 @@
                                 $signup_id = $arr['signup_id'];
                                 $name = $arr['name'];
                             ?>
-                                <option value="signupid:<?php echo $signup_id; ?>"><?php echo $name; ?> (nonmember)</option>
+                                <option value="signupid:<?php echo esc_attr($signup_id); ?>"><?php echo esc_html($name); ?> (nonmember)</option>
                             <?php } ?>
                             </select>
                         </div>
@@ -832,7 +832,7 @@
             $contact = self::get_emergency_contact($userid, true);
         ?>
             <tr userid="<?php echo $userid; ?>" <?php if (!$attended) { ?>class="absent"<?php } ?>>
-            <td attended="<?php echo $attended ? '1':'0'; ?>"><span>Name</span> <?php echo $name; ?> </td>
+            <td attended="<?php echo $attended ? '1':'0'; ?>"><span>Name</span> <?php echo esc_html($name); ?> </td>
             <td><span>Rider ID</span><?php echo $rider_id; ?><?php if ($is_expired) { ?> <i class="fa fa-exclamation-triangle" title="This rider's membership has expired, their mileage will not be logged."></i><?php } ?></td>
             <?php if ($paperless) { ?>
             <td mileage="<?php echo $mileage; ?>"><span>Mileage</span><?php echo $mileage_label; ?></td>
@@ -864,8 +864,8 @@
                 $attended = true;
             }
         ?>
-            <tr signup_id="<?php echo $signup_id; ?>" <?php if (!$attended) { ?>class="absent"<?php } ?>>
-            <td attended="<?php echo $attended ? '1':'0'; ?>"><span>Name</span> <?php echo $name; ?> </td>
+            <tr signup_id="<?php echo esc_attr($signup_id); ?>" <?php if (!$attended) { ?>class="absent"<?php } ?>>
+            <td attended="<?php echo $attended ? '1':'0'; ?>"><span>Name</span> <?php echo esc_html($name); ?> </td>
             <td><span>Rider ID</span>n/a</td>
             <?php if ($paperless) { ?>
             <td mileage="<?php echo $mileage; ?>"><span>Mileage</span><?php echo $mileage_label; ?></td>

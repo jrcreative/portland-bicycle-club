@@ -166,9 +166,9 @@
             $attended = $arr['attended'];
             if ($attended) {
         ?>
-            <strong><?php echo $name; ?></strong>,  
+            <strong><?php echo esc_html($name); ?></strong>,  
         <?php } else { ?>
-            <s><?php echo $name; ?></s>,
+            <s><?php echo esc_html($name); ?></s>,
         <?php } } ?>
         <?php foreach($nonmember_signup_list as $item) { 
             $arr = json_decode($item, true);
@@ -176,9 +176,9 @@
             $attended = $arr['attended'];
             if ($attended) {
         ?>
-            <strong><?php echo $name; ?></strong>,
+            <strong><?php echo esc_html($name); ?></strong>,
         <?php } else { ?>
-            <s><?php echo $name; ?></s>,
+            <s><?php echo esc_html($name); ?></s>,
         <?php } } ?>
         </p>
     <?php } else { ?>

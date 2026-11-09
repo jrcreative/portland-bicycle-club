@@ -52,10 +52,14 @@ if ( ! class_exists( 'WP_User_Avatar_Pro' ) ) {
 		}
 		function save_wpua_settings(){
 			if ( ! isset( $_POST['WPUAP_save_settings'] ) ) return;
-			
-			if ( isset( $_REQUEST['_wpnonce'] ) )
-			$nonce = sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) );
-			if ( isset( $nonce ) and ! wp_verify_nonce( $nonce, 'wpgmp-nonce' ) )
+
+			// PWTC security patch: admin_init also fires for anonymous admin-ajax.php/admin-post.php
+			// requests, so require an admin and a valid nonce (previously the nonce was optional).
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( 'Forbidden', 403 );
+			}
+			$nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) : '';
+			if ( ! wp_verify_nonce( $nonce, 'wpgmp-nonce' ) )
 			die( 'Cheating...' );
 			
 			if ( is_array( $this->errors ) and ! empty( $this->errors ) )
@@ -117,12 +121,16 @@ if ( ! class_exists( 'WP_User_Avatar_Pro' ) ) {
 				$wpua_upload_dir = $upload_dir['basedir'].'/wp-user-avatar/';
 				$wpua_upload_url = $upload_dir['baseurl'].'/wp-user-avatar/';
 			}
-			if( !empty($new_default_avatar) and ($new_default_avatar !=  $old_default_avatar) ){
-				@unlink( $wpua_upload_dir.'/'.$old_default_avatar );
+			// PWTC security patch: basename() stops "../" path traversal in stored filenames.
+			if( !empty($new_default_avatar) and ($new_default_avatar !=  $old_default_avatar) && is_string( $old_default_avatar ) && '' !== basename( $old_default_avatar ) ){
+				@unlink( $wpua_upload_dir.'/'.basename( $old_default_avatar ) );
+			}
+			if ( ! is_array( $new_roles_avatar ) || ! is_array( $old_roles_avatar ) ) {
+				return;
 			}
 			foreach ($new_roles_avatar as $key => $value) {
-				if( !empty($new_default_avatar) and ($new_roles_avatar[$key] !=  $old_roles_avatar[$key]) ){
-					@unlink( $wpua_upload_dir.'/'.$old_roles_avatar[$key] );
+				if( !empty($new_default_avatar) and isset( $old_roles_avatar[$key] ) and is_string( $old_roles_avatar[$key] ) and ($new_roles_avatar[$key] !=  $old_roles_avatar[$key]) and '' !== basename( $old_roles_avatar[$key] ) ){
+					@unlink( $wpua_upload_dir.'/'.basename( $old_roles_avatar[$key] ) );
 				}
 			}
 		}
@@ -249,9 +257,14 @@ if ( ! class_exists( 'WP_User_Avatar_Pro' ) ) {
 			}
 			$cropper = new CI_Image_Uploader();
 			if ( isset( $_POST['no_cache'] ) == 'true' ) {
+				// PWTC security patch: the no_cache path saves site-wide default/role avatars
+				// (an admin settings feature), so restrict it to admins and sanitize the role name.
+				if ( ! current_user_can( 'manage_options' ) ) {
+					wp_send_json( array( 'error' => 'Forbidden' ), 403 );
+				}
 				$cropper->folder = $wpua_upload_dir;
 				$cropper->folder_url = $wpua_upload_url;
-				$cropper->file_name = isset( $_POST['avatar_for_role'] ) ? 'wp-user-role-'.$_POST['avatar_for_role'].'-'.rand (10,100) : 'wp-user-avatar'.rand (10,100);
+				$cropper->file_name = isset( $_POST['avatar_for_role'] ) ? 'wp-user-role-'.sanitize_key( wp_unslash( $_POST['avatar_for_role'] ) ).'-'.rand (10,100) : 'wp-user-avatar'.rand (10,100);
 			} else {
 				$cropper->folder = $wpua_upload_dir.'cache/';
 				$cropper->folder_url = $wpua_upload_url.'cache/';
@@ -262,6 +275,9 @@ if ( ! class_exists( 'WP_User_Avatar_Pro' ) ) {
 			if ( 1 == $is_strickly_resize and isset( $wp_user_avatar_thumbnail_h )  && ! empty( $wp_user_avatar_thumbnail_h ) ) {
 				$new_height = $wp_user_avatar_thumbnail_h;
 			} else { $new_height = $_POST['ci_crop_h']; }
+			// PWTC security patch: cap output dimensions so a request can't exhaust server memory.
+			$new_width  = min( absint( $new_width ), 2000 );
+			$new_height = min( absint( $new_height ), 2000 );
 			$cropper->save_image( $new_width,$new_height );
 			echo json_encode( $cropper->get_response() );
 			die();
