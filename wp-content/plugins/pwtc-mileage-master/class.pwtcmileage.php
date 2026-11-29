@@ -80,72 +80,78 @@ class PwtcMileage {
 		if (isset($_POST['pwtc_mileage_download_riderid']) and isset($_POST['user_id'])) {
 			$current_user = wp_get_current_user();
 			if ( 0 == $current_user->ID ) {
+				return;
 			}
-			else {	
-				if (isset($_POST['rider_id'])) {
-					$result = pwtc_mileage_get_rider_card_info(intval($_POST['user_id']), $_POST['rider_id']);
+			$user_info = get_userdata($current_user->ID);
+			$is_admin = in_array('administrator', $user_info->roles);
+			if (isset($_POST['rider_id'])) {
+				$userid = intval($_POST['user_id']);
+				if (!$is_admin and $userid != $current_user->ID) {
+					return;
+				}
+				$result = pwtc_mileage_get_rider_card_info($userid);
+				if ($result === false) {
+					return;
+				}
+				$lastname = $result['last_name'];
+				$firstname = $result['first_name'];
+				$name = $firstname . ' ' . $lastname;
+				$exp_date = $result['expir_date'];
+				$family_id = $result['family_id'];
+				$fmtdate = date('M Y', strtotime($exp_date));
+				header('Content-Description: File Transfer');
+				header("Content-type: application/pdf");
+				header("Content-Disposition: attachment; filename=rider_card.pdf");
+				require('fpdf.php');	
+				$pdf = new FPDF();
+				$pdf->AddPage();
+				self::generate_riderid_card($pdf, $result['rider_id'], $name, $exp_date, $family_id);
+				$pdf->Output('F', 'php://output');
+				die;
+			}
+			else {
+				if (!$is_admin) {
+					return;
+				}
+				$user_ids = json_decode($_POST['user_id']);
+				header('Content-Description: File Transfer');
+				header("Content-type: application/pdf");
+				header("Content-Disposition: attachment; filename=rider_card.pdf");
+				require('fpdf.php');	
+				$pdf = new FPDF();
+				$pdf->AddPage();
+				$card_count = 0;
+				foreach ($user_ids as $user_id) {
+					$result = pwtc_mileage_get_rider_card_info($user_id);
 					if ($result === false) {
+						return;
 					}
-					else {
-						$lastname = $result['last_name'];
-						$firstname = $result['first_name'];
-						$name = $firstname . ' ' . $lastname;
-						$exp_date = $result['expir_date'];
-						$family_id = $result['family_id'];
-						$fmtdate = date('M Y', strtotime($exp_date));
-						header('Content-Description: File Transfer');
-						header("Content-type: application/pdf");
-						header("Content-Disposition: attachment; filename=rider_card.pdf");
-						require('fpdf.php');	
-						$pdf = new FPDF();
+					$rider_id = $result['rider_id'];
+					$lastname = $result['last_name'];
+					$firstname = $result['first_name'];
+					$name = $firstname . ' ' . $lastname;
+					$exp_date = $result['expir_date'];
+					$family_id = $result['family_id'];
+					if ($card_count > 3) {
+						$card_count = 0;
 						$pdf->AddPage();
-						self::generate_riderid_card($pdf, $_POST['rider_id'], $name, $exp_date, $family_id);
-						$pdf->Output('F', 'php://output');
-						die;
 					}
-				}
-				else {
-					$user_ids = json_decode($_POST['user_id']);
-					header('Content-Description: File Transfer');
-					header("Content-type: application/pdf");
-					header("Content-Disposition: attachment; filename=rider_card.pdf");
-					require('fpdf.php');	
-					$pdf = new FPDF();
-					$pdf->AddPage();
-					$card_count = 0;
-					foreach ($user_ids as $user_id) {
-						$result = pwtc_mileage_get_rider_card_info($user_id);
-						if ($result === false) {
-						}
-						else {
-							$rider_id = $result['rider_id'];
-							$lastname = $result['last_name'];
-							$firstname = $result['first_name'];
-							$name = $firstname . ' ' . $lastname;
-							$exp_date = $result['expir_date'];
-							$family_id = $result['family_id'];
-							if ($card_count > 3) {
-								$card_count = 0;
-								$pdf->AddPage();
-							}
-							if ($card_count == 0) {
-								self::generate_riderid_card($pdf, $rider_id, $name, $exp_date, $family_id, 0+10, 0+10, false);
-							}
-							else if ($card_count == 1) {
-								self::generate_riderid_card($pdf, $rider_id, $name, $exp_date, $family_id, 95+10, 0+10, false);
-							}
-							else if ($card_count == 2) {
-								self::generate_riderid_card($pdf, $rider_id, $name, $exp_date, $family_id, 0+10, 120+10, false);
-							}
-							else if ($card_count == 3) {
-								self::generate_riderid_card($pdf, $rider_id, $name, $exp_date, $family_id, 95+10, 120+10, false);
-							}
-							$card_count++;
-						}
+					if ($card_count == 0) {
+						self::generate_riderid_card($pdf, $rider_id, $name, $exp_date, $family_id, 0+10, 0+10, false);
 					}
-					$pdf->Output('F', 'php://output');
-					die;
+					else if ($card_count == 1) {
+						self::generate_riderid_card($pdf, $rider_id, $name, $exp_date, $family_id, 95+10, 0+10, false);
+					}
+					else if ($card_count == 2) {
+						self::generate_riderid_card($pdf, $rider_id, $name, $exp_date, $family_id, 0+10, 120+10, false);
+					}
+					else if ($card_count == 3) {
+						self::generate_riderid_card($pdf, $rider_id, $name, $exp_date, $family_id, 95+10, 120+10, false);
+					}
+					$card_count++;
 				}
+				$pdf->Output('F', 'php://output');
+				die;
 			}
 		}
 	}
