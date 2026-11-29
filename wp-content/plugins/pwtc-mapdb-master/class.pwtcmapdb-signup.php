@@ -55,6 +55,16 @@ class PwtcMapdb_Signup {
 			if (!defined('PWTC_MILEAGE__PLUGIN_DIR')) {
 				return;
 			}
+			$current_user = wp_get_current_user();
+			if ( 0 == $current_user->ID ) {
+				return;
+			}
+			$user_info = get_userdata($current_user->ID);
+			$is_admin = in_array('administrator', $user_info->roles);
+			$is_ride_leader = in_array('ride_leader', $user_info->roles);
+			$is_road_captain = in_array('road_captain', $user_info->roles);
+			$is_statistician = in_array('statistician', $user_info->roles);
+			$is_active_member = in_array('current_member', $user_info->roles);
 			if (isset($_POST['ride_id'])) {
 				$rideid = intval($_POST['ride_id']);
 				if ($rideid == 0) {
@@ -67,11 +77,11 @@ class PwtcMapdb_Signup {
 				if (get_post_type($post) != PwtcMapdb::POST_TYPE_RIDE) {
 					return;
 				}
-				$current_user = wp_get_current_user();
-				if ( 0 == $current_user->ID ) {
+
+				if (!$is_admin and !$is_ride_leader and !$is_road_captain and !$is_statistician) {
 					return;
 				}
-				
+
 				$unused_rows = 0;
 				if (isset($_POST['unused_rows'])) {
 					$unused_rows = abs(intval($_POST['unused_rows']));
@@ -107,6 +117,9 @@ class PwtcMapdb_Signup {
 				}
 			}
 			else {
+				if (!$is_admin and !$is_ride_leader and !$is_road_captain and !$is_statistician and !$is_active_member) {
+					return;
+				}
 				$unused_rows = 0;
 				$signup_list = [];
 				$ride_title = '';
