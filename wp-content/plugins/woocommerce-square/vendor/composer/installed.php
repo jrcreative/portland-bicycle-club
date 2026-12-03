@@ -3,7 +3,7 @@
         'name' => 'woocommerce/woocommerce-square',
         'pretty_version' => 'dev-trunk',
         'version' => 'dev-trunk',
-        'reference' => 'd3c08cce3b2474659ffcfac488ebd152bf4cf970',
+        'reference' => '74713fbe6e0f975f3130488f83e534ae8244a612',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -76,7 +76,7 @@
         'woocommerce/woocommerce-square' => array(
             'pretty_version' => 'dev-trunk',
             'version' => 'dev-trunk',
-            'reference' => 'd3c08cce3b2474659ffcfac488ebd152bf4cf970',
+            'reference' => '74713fbe6e0f975f3130488f83e534ae8244a612',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

@@ -2,9 +2,10 @@
 # This file is distributed under the GPL-3.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Square 5.5.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/target-repo\n"
-"POT-Creation-Date: 2026-11-04 14:56:59+00:00\n"
+"Project-Id-Version: WooCommerce Square 5.5.4\n"
+"Report-Msgid-Bugs-To: "
+"https://wordpress.org/support/plugin/woocommerce-square\n"
+"POT-Creation-Date: 2026-12-02 10:00:35+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -134,7 +135,7 @@ msgstr ""
 
 #: includes/Admin/Rest/WC_REST_Square_Cash_App_Settings_Controller.php:102
 #: includes/Admin/Rest/WC_REST_Square_Credit_Card_Payment_Settings_Controller.php:109
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3592
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3593
 msgid ""
 "If the order contains exclusively virtual items, enable this to immediately "
 "charge, rather than authorize, the transaction."
@@ -621,8 +622,8 @@ msgid ""
 msgstr ""
 
 #: includes/Coupons.php:828 includes/Gateway/Cash_App_Pay_Gateway.php:867
-#: includes/Gateway/Digital_Wallet.php:495
-#: includes/Gateway/Digital_Wallet.php:629
+#: includes/Gateway/Digital_Wallet.php:513
+#: includes/Gateway/Digital_Wallet.php:647
 msgid "Tax"
 msgstr ""
 
@@ -630,7 +631,7 @@ msgstr ""
 #: includes/Framework/PaymentGateway/ApplePay/Payment_Gateway_Apple_Pay.php:558
 #: includes/Gateway/API/Requests/Orders.php:464
 #: includes/Gateway/Cash_App_Pay_Gateway.php:859
-#: includes/Gateway/Digital_Wallet.php:621
+#: includes/Gateway/Digital_Wallet.php:639
 msgid "Shipping"
 msgstr ""
 
@@ -1177,13 +1178,13 @@ msgstr ""
 #: includes/Framework/PaymentGateway/ApplePay/Payment_Gateway_Apple_Pay.php:548
 #: includes/Gateway/API/Requests/Orders.php:588
 #: includes/Gateway/Cash_App_Pay_Gateway.php:875
-#: includes/Gateway/Digital_Wallet.php:637
+#: includes/Gateway/Digital_Wallet.php:655
 msgid "Discount"
 msgstr ""
 
 #: includes/Framework/PaymentGateway/ApplePay/Payment_Gateway_Apple_Pay.php:568
 #: includes/Gateway/Cash_App_Pay_Gateway.php:883
-#: includes/Gateway/Digital_Wallet.php:645
+#: includes/Gateway/Digital_Wallet.php:663
 msgid "Fees"
 msgstr ""
 
@@ -1366,7 +1367,7 @@ msgid "%1$s Capture total of %2$s Approved"
 msgstr ""
 
 #: includes/Framework/PaymentGateway/Handlers/Capture.php:222
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2083
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2084
 #. translators: %s list of transaction IDs for split payments.
 msgid "(Transaction IDs %s)"
 msgstr ""
@@ -1374,10 +1375,10 @@ msgstr ""
 #: includes/Framework/PaymentGateway/Handlers/Capture.php:225
 #: includes/Framework/PaymentGateway/Integrations/Payment_Gateway_Integration_Pre_Orders.php:341
 #: includes/Framework/PaymentGateway/Payment_Gateway.php:1756
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2599
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2632
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2846
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3153
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2600
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2633
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2847
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3154
 #: includes/Framework/PaymentGateway/Payment_Gateway_Direct.php:612
 #: includes/Gateway/Cash_App_Pay_Gateway.php:1171
 #. translators: %s transaction ID
@@ -1418,9 +1419,9 @@ msgid ""
 msgstr ""
 
 #: includes/Framework/PaymentGateway/Integrations/Payment_Gateway_Integration_Pre_Orders.php:358
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2009
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2064
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2208
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2010
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2065
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2209
 #. translators: This is a message describing that the transaction in question
 #. only performed a credit card authorization and did not capture any funds.
 msgid "Authorization only transaction"
@@ -1448,7 +1449,7 @@ msgid "%1$s Payment Change Failed (%2$s)"
 msgstr ""
 
 #: includes/Framework/PaymentGateway/Integrations/Payment_Gateway_Integration_Subscriptions.php:413
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3289
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3290
 #: includes/Gateway/API/Response_Message_Helper.php:92
 #: includes/Gateway/API/Response_Message_Helper.php:94
 #: includes/Gateway/API/Response_Message_Helper.php:96
@@ -1503,7 +1504,7 @@ msgid "No card added through Square"
 msgstr ""
 
 #: includes/Framework/PaymentGateway/PaymentTokens/Payment_Gateway_Payment_Tokens_Handler.php:194
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2936
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2937
 #: includes/Framework/PaymentGateway/Payment_Gateway_Direct.php:748
 #. translators: Placeholders: %1$s - payment request response status code, %2$s
 #. - payment request response status message
@@ -1513,7 +1514,7 @@ msgid "Status code %1$s: %2$s"
 msgstr ""
 
 #: includes/Framework/PaymentGateway/PaymentTokens/Payment_Gateway_Payment_Tokens_Handler.php:197
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2939
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2940
 #: includes/Framework/PaymentGateway/Payment_Gateway_Direct.php:751
 #. translators: Placeholders: %s - payment request response status code
 #. translators: Placeholders: %s - status code
@@ -1522,7 +1523,7 @@ msgid "Status code: %s"
 msgstr ""
 
 #: includes/Framework/PaymentGateway/PaymentTokens/Payment_Gateway_Payment_Tokens_Handler.php:200
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2942
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2943
 #: includes/Framework/PaymentGateway/Payment_Gateway_Direct.php:754
 #. translators: Placeholders: %s - payment request response status message
 #. translators: Placeholders; %s - status message
@@ -1535,7 +1536,7 @@ msgid "Unknown Error"
 msgstr ""
 
 #: includes/Framework/PaymentGateway/PaymentTokens/Payment_Gateway_Payment_Tokens_Handler.php:208
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2948
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2949
 #. translators: Placeholders: %s Transation ID.
 #. translators: Placeholders: %s - transaction ID
 msgid "Transaction ID %s"
@@ -1732,7 +1733,7 @@ msgid ""
 msgstr ""
 
 #: includes/Framework/PaymentGateway/Payment_Gateway.php:1749
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3145
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3146
 #: includes/Framework/PaymentGateway/Payment_Gateway_Direct.php:604
 #: includes/Framework/PaymentGateway/Payment_Gateway_Payment_Form.php:550
 #. translators: Placeholders: %s - Gift card expiry date
@@ -1751,215 +1752,215 @@ msgstr ""
 msgid "Gift card with number: %1$s created and activated."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2076
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2077
 #. translators: Placeholders: %1$s - payment gateway title (such as
 #. Authorize.net, Braintree, etc), %2$s - transaction amount. Definitions:
 #. Capture, as in capture funds from a credit card.
 msgid "%1$s Capture of %2$s Approved"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2132
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2133
 #. translators: Placeholders: %s - failure message
 msgid "Tokenization Request Failed: %s"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2143
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2144
 #. translators: Placeholders: %1$s - payment method title, %2$s - failure
 #. message
 msgid "%1$s Tokenization Request Failed: %2$s"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2174
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2175
 #. translators: Placeholders: %1$s - transaction ID
 msgid "Square Gift Card payment cancelled (Transaction ID: %1$s)"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2288
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2289
 #. translators: Placeholders: %1$s - site title, %2$s - order number.
 #. Definitions: Capture as in capture funds from a credit card.
 msgid "%1$s - Capture for Order %2$s"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2501
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2502
 #. translators: Placeholders: %1$s - refunded amount, %2$s - gift card number
 msgid "-%1$s adjusted from the gift card with number %2$s."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2538
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2539
 #. translators: Placeholders: %1$s - site title, %2$s - order number
 msgid "%1$s - Refund for Order %2$s"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2591
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2592
 #. translators: Placeholders: %1$s - payment gateway title (such as
 #. Authorize.net, Braintree, etc), %2$s - a monetary amount
 msgid "%1$s Refund in the amount of %2$s approved."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2616
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2617
 #: includes/Gateway/Gift_Card.php:74 includes/Handlers/Products.php:929
 msgid "Square Gift Card"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2618
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2619
 msgid "Square Credit Card"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2623
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2624
 #. translators: Placeholders: %1$s - payment gateway title (such as
 #. Authorize.net, Braintree, etc), %2$s - a monetary amount, %3$s Total refund
 #. amount.
 msgid "%1$s Refund in the amount of %2$s of total %3$s approved."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2653
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2654
 #. translators: Placeholders: %1$s - payment gateway title (such as
 #. Authorize.net, Braintree, etc), %2$s - error code, %3$s - error message
 msgid "%1$s Refund Failed: %2$s - %3$s"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2661
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2662
 #. translators: Placeholders: %1$s - payment gateway title (such as
 #. Authorize.net, Braintree, etc), %2$s - error message
 msgid "%1$s Refund Failed: %2$s"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2682
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2683
 #: includes/Gateway/Cash_App_Pay_Gateway.php:665 includes/Gateway.php:1380
 #. translators: Placeholders: %s - payment gateway title (such as
 #. Authorize.net, Braintree, etc)
 msgid "%s Order completely refunded."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2737
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2738
 msgid ""
 "Oops, you cannot partially void this order. Please use the full order "
 "amount."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2806
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2807
 #. translators: Placeholders: %1$s - payment gateway title, %2$s - error code,
 #. %3$s - error message. Void as in to void an order.
 msgid "%1$s Void Failed: %2$s - %3$s"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2814
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2815
 #. translators: Placeholders: %1$s - payment gateway title, %2$s - error
 #. message. Void as in to void an order.
 msgid "%1$s Void Failed: %2$s"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2838
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2839
 #. translators: Placeholders: %1$s - payment gateway title, %2$s - a monetary
 #. amount. Void as in to void an order.
 msgid "%1$s Void in the amount of %2$s approved."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3124
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3125
 #. translators: Placeholders: %1$s - payment method title, %2$s - environment
 #. ("Test"), %3$s - transaction type (authorization/charge)
 msgid "%1$s %2$s %3$s Approved"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3134
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3135
 #. translators: Placeholders: %1$s - credit card type (MasterCard, Visa,
 #. etc...), %2$s - last four digits of the card
 msgid "%1$s ending in %2$s"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3184
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3185
 #. translators: Placeholders: %1$s - payment gateway title, %2$s - message
 #. (probably reason for the transaction being held for review)
 msgid "%1$s Transaction Held for Review (%2$s)"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3225
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3226
 msgid ""
 "Your order has been received and is being reviewed. Thank you for your "
 "business."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3272
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3273
 #. translators: Placeholders: %1$s - payment gateway title, %2$s - error
 #. message; e.g. Order Note: [Payment method] Payment failed [error]
 msgid "%1$s Payment Failed (%2$s)"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3576
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3577
 msgid "Transaction Type"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3579
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3580
 msgid ""
 "Select how transactions should be processed. Charge submits all "
 "transactions for settlement, Authorization simply authorizes the order "
 "total for capture later."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3590
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3591
 msgid "Charge Virtual-Only Orders"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3600
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3601
 msgid "Enable Partial Capture"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3602
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3603
 msgid "Allow orders to be partially captured multiple times."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3614
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3615
 msgid "Capture Paid Orders"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3618
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3619
 #. translators: %s - list of order statuses
 msgid "Automatically capture orders when they are changed to %s."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3619
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3620
 msgid "a paid status"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3863
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3864
 msgid "Accepted Card Logos"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3865
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3866
 msgid ""
 "These are the card logos that are displayed to customers as accepted during "
 "checkout."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3868
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3869
 #. translators: Placeholders: %1$s - <strong> tag, %2$s - </strong> tag
 msgid ""
 "This setting %1$sdoes not%2$s change which card types the gateway will "
 "accept. Accepted cards are configured from your payment processor account."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3959
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3960
 #. translators:
 #. http:www.cybersource.com/products/payment_security/payment_tokenization/ and
 #. https:en.wikipedia.org/wiki/Tokenization_(data_security)
 msgid "Tokenization"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3960
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3961
 msgid "Allow customers to securely save their payment details for future checkout."
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:4137
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:4138
 #. translators: Placeholders: %1$s - amount
 msgid "for an amount of %1$s on the gift card"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:4141
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:4142
 #. translators: Placeholders: %1$s - amount
 msgid "and %1$s on the credit card"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:4145
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:4146
 #. translators: Placeholders: %1$s - amount
 msgid "and %1$s on the cash app pay"
 msgstr ""
@@ -2472,36 +2473,41 @@ msgstr ""
 msgid "Product with the ID (%d) cannot be found."
 msgstr ""
 
-#: includes/Gateway/Digital_Wallet.php:467
+#: includes/Gateway/Digital_Wallet.php:459
+#: includes/Gateway/Digital_Wallet.php:480
+msgid "Please enter a valid quantity."
+msgstr ""
+
+#: includes/Gateway/Digital_Wallet.php:485
 #. translators: 1: product name 2: quantity in stock
 msgid ""
 "You cannot add that amount of \"%1$s\"; to the cart because there is not "
 "enough stock (%2$s remaining)."
 msgstr ""
 
-#: includes/Gateway/Digital_Wallet.php:472
+#: includes/Gateway/Digital_Wallet.php:490
 #. translators: 1: product name
 msgid "You cannot purchase \"%1$s\" because it is currently not available."
 msgstr ""
 
-#: includes/Gateway/Digital_Wallet.php:553
+#: includes/Gateway/Digital_Wallet.php:571
 msgid "This payment method cannot be used for multiple shipments."
 msgstr ""
 
-#: includes/Gateway/Digital_Wallet.php:564
+#: includes/Gateway/Digital_Wallet.php:582
 msgid "Pending"
 msgstr ""
 
-#: includes/Gateway/Digital_Wallet.php:683
+#: includes/Gateway/Digital_Wallet.php:701
 #. translators: Context (product, cart, checkout or page)
 msgid "Empty payment request data for %s."
 msgstr ""
 
-#: includes/Gateway/Digital_Wallet.php:1029
+#: includes/Gateway/Digital_Wallet.php:1047
 msgid "Empty cart"
 msgstr ""
 
-#: includes/Gateway/Digital_Wallet.php:1178
+#: includes/Gateway/Digital_Wallet.php:1196
 msgid "Unable to verify domain with Apple Pay - missing access token."
 msgstr ""
 
@@ -3582,6 +3588,10 @@ msgstr ""
 msgid "Data must be a non-empty string"
 msgstr ""
 
+#: includes/Utilities/Money_Utility.php:83
+msgid "The amount is too large to be processed."
+msgstr ""
+
 #: includes/Utilities/Order_Ajax_Authorization.php:30
 msgid "Invalid order."
 msgstr ""
@@ -3721,13 +3731,13 @@ msgctxt "hash before order number"
 msgid "#%s"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:2914
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:2915
 msgctxt "hash before order number"
 msgid "#"
 msgstr ""
 
 #: includes/Framework/PaymentGateway/Payment_Gateway.php:1740
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3126
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3127
 #: includes/Framework/PaymentGateway/Payment_Gateway_Direct.php:592
 #: includes/Gateway/Cash_App_Pay_Gateway.php:1163
 msgctxt "noun, software environment"
@@ -3735,58 +3745,58 @@ msgid "Test"
 msgstr ""
 
 #: includes/Framework/PaymentGateway/Payment_Gateway.php:1741
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3127
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3583
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3128
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3584
 #: includes/Framework/PaymentGateway/Payment_Gateway_Direct.php:593
 msgctxt "credit card transaction type"
 msgid "Authorization"
 msgstr ""
 
 #: includes/Framework/PaymentGateway/Payment_Gateway.php:1741
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3127
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3582
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3128
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3583
 #: includes/Framework/PaymentGateway/Payment_Gateway_Direct.php:593
 msgctxt "noun, credit card transaction type"
 msgid "Charge"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3611
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3612
 msgctxt ""
 "coordinating conjunction for a list of order statuses: on-hold, processing, "
 "or completed"
 msgid "or"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3896
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3897
 #: includes/Framework/PaymentGateway/Payment_Gateway_Helper.php:219
 msgctxt "credit card type"
 msgid "Visa"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3897
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3898
 #: includes/Framework/PaymentGateway/Payment_Gateway_Helper.php:223
 msgctxt "credit card type"
 msgid "MasterCard"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3898
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3899
 #: includes/Framework/PaymentGateway/Payment_Gateway_Helper.php:227
 msgctxt "credit card type"
 msgid "American Express"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3899
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3900
 #: includes/Framework/PaymentGateway/Payment_Gateway_Helper.php:235
 msgctxt "credit card type"
 msgid "Discover"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3900
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3901
 msgctxt "credit card type"
 msgid "Diners"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:3901
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:3902
 #: includes/Framework/PaymentGateway/Payment_Gateway_Helper.php:239
 msgctxt "credit card type"
 msgid "JCB"
@@ -3812,7 +3822,7 @@ msgctxt "credit card type"
 msgid "Laser"
 msgstr ""
 
-#: includes/Framework/PaymentGateway/Payment_Gateway.php:4406
+#: includes/Framework/PaymentGateway/Payment_Gateway.php:4407
 msgctxt "software environment"
 msgid "Production"
 msgstr ""
