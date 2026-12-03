@@ -407,7 +407,8 @@ class PwtcMapdb_Map {
 
 				if (isset($_POST['map_link'])) {
 					$update = true;
-					$map_link = trim($_POST['map_link']);
+					// Security: only store http(s) URLs (blocks javascript: and attribute break-outs).
+					$map_link = esc_url_raw(trim(wp_unslash($_POST['map_link'])), array('http', 'https'));
 					if ($new_post) {
 						$row[PwtcMapdb::MAP_LINK_FIELD_KEY] = $map_link;			
 					}
