@@ -153,9 +153,21 @@ class PwtcMapdb_Map {
 
 			$postid = intval($_POST['postid']);
 
-			$post_status = '';
-			if (isset($_POST['post_status'])) {
-				$post_status = $_POST['post_status'];
+			$type = get_post_type($postid);
+			if ($type != PwtcMapdb::MAP_POST_TYPE) {
+				wp_die('This post is not a route map.', 403);
+			}
+
+			$post_status = get_post_status($postid);
+			if ($post_status != 'pending') {
+				wp_die('This route map is not pending.', 403);
+			}
+
+			if (!$is_road_captain) {
+				$author_id = get_post_field('post_author', $postid);
+				if ($author_id != $current_user->ID) {
+					wp_die('You are not the author of this route map.', 403);
+				}
 			}
 
 			$my_post = array(
@@ -195,12 +207,25 @@ class PwtcMapdb_Map {
 			$new_post = true;
 			$postid = intval($_POST['postid']);
 			$title = trim($_POST['title']);
-			$post_status = '';
-			if (isset($_POST['post_status'])) {
-				$post_status = $_POST['post_status'];
-			}
 
 			if ($postid != 0) {
+
+				$type = get_post_type($postid);
+				if ($type != PwtcMapdb::MAP_POST_TYPE) {
+					wp_die('This post is not a route map.', 403);
+				}
+
+				$post_status = get_post_status($postid);
+				if (!$is_road_captain) {
+					if ($post_status != 'draft') {
+						wp_die('This route map is not a draft.', 403);
+					}
+					$author_id = get_post_field('post_author', $postid);
+					if ($author_id != $current_user->ID) {
+						wp_die('You are not the author of this route map.', 403);
+					}
+				}
+			
 				$my_post = array(
 					'ID' => $postid,
 					'post_title' => $title
@@ -312,6 +337,9 @@ class PwtcMapdb_Map {
 							wp_die('Route map file upload failed.', 403);
 						}
 						$filetype = wp_check_filetype($_FILES['map_file_upload']['name']);
+						if (strtolower($filetype['ext']) !== 'pdf') {
+							wp_die('Only a pdf file can be uploaded as a route map file attachment.', 403);
+						}
 						$tmpname = $_FILES['map_file_upload']['tmp_name'];
 						if ($map_file_id > 0) {
 							$status = wp_delete_attachment($map_file_id, true);
@@ -379,7 +407,8 @@ class PwtcMapdb_Map {
 
 				if (isset($_POST['map_link'])) {
 					$update = true;
-					$map_link = trim($_POST['map_link']);
+					// Security: only store http(s) URLs (blocks javascript: and attribute break-outs).
+					$map_link = esc_url_raw(trim(wp_unslash($_POST['map_link'])), array('http', 'https'));
 					if ($new_post) {
 						$row[PwtcMapdb::MAP_LINK_FIELD_KEY] = $map_link;			
 					}
@@ -630,7 +659,27 @@ class PwtcMapdb_Map {
 			}
 
 			$postid = intval($_POST['postid']);
+
+			$type = get_post_type($postid);
+			if ($type != PwtcMapdb::MAP_POST_TYPE) {
+				wp_die('This post is not a route map.', 403);
+			}
+
+			$status = get_post_status($postid);
+
+			if (!$is_road_captain) {
+				$author_id = get_post_field('post_author', $postid);
+				if ($author_id != $current_user->ID) {
+					wp_die('You are not the author of this route map.', 403);
+				}
+			}
+
 			if (isset($_POST['trash_map'])) {
+				if (!$is_road_captain) {
+					if ($status != 'draft') {
+						wp_die('This route map is not a draft.', 403);
+					}
+				}
 				if (wp_trash_post($postid)) {
 					wp_redirect(add_query_arg(array(
 						'post' => $postid,
@@ -642,6 +691,11 @@ class PwtcMapdb_Map {
 				}
 			}
 			else if (isset($_POST['delete_map'])) {
+				if (!$is_road_captain) {
+					if ($status != 'draft') {
+						wp_die('This route map is not a draft.', 403);
+					}
+				}
 				if (isset($_POST['map_file_id'])) {
 					$map_file_id = intval($_POST['map_file_id']);
 					if ($map_file_id > 0) {
@@ -666,6 +720,9 @@ class PwtcMapdb_Map {
 				}
 			}
 			else if (isset($_POST['undo_delete'])) {
+				if ($status != 'trash') {
+					wp_die('This route map is not in the trash.', 403);
+				}
 				if (wp_untrash_post($postid)) {
 					wp_redirect(add_query_arg(array(
 						'post' => $postid,

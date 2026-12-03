@@ -63,7 +63,7 @@
                     clear_errmsg();
                     if (res.found) {
                         $('#pwtc-mapdb-nonmember-signup-div .accept_div').hide();
-                        $('#pwtc-mapdb-nonmember-signup-div .cancel_div .your_name').html(res.signup_name);
+                        $('#pwtc-mapdb-nonmember-signup-div .cancel_div .your_name').text(res.signup_name);
                         $('#pwtc-mapdb-nonmember-signup-div .cancel_div').show();
                     }
                     else {
@@ -106,7 +106,7 @@
                         window.localStorage.setItem('<?php echo self::LOCAL_EMER_NAME; ?>', res.signup_contact_name);
                         window.localStorage.setItem('<?php echo self::LOCAL_EMER_PHONE; ?>', res.signup_contact_phone);
                         $('#pwtc-mapdb-nonmember-signup-div .accept_div').hide();
-                        $('#pwtc-mapdb-nonmember-signup-div .cancel_div .your_name').html(res.signup_name);
+                        $('#pwtc-mapdb-nonmember-signup-div .cancel_div .your_name').text(res.signup_name);
                         $('#pwtc-mapdb-nonmember-signup-div .cancel_div').show();
                     }
                 }

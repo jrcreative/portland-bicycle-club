@@ -325,7 +325,6 @@
                 <label>Route Map Title
                     <input type="text" name="title" value="<?php echo esc_attr($title); ?>"/>
                     <input type="hidden" name="postid" value="<?php echo $postid; ?>"/>
-                    <input type="hidden" name="post_status" value="<?php echo $status; ?>"/>
                 </label>
 		<p class="help-text">When naming this map, use a title that is descriptive of the route.</p>
             </div>
@@ -358,10 +357,10 @@
                 <label>Route Map Link
 		    <span>
             <?php if (!empty($map_link)) { ?>
-                    <a href="<?php echo $map_link; ?>" title="Display online route map." target="_blank"><i class="fa fa-link"></i></a>
+                    <a href="<?php echo esc_url($map_link); ?>" title="Display online route map." target="_blank"><i class="fa fa-link"></i></a>
             <?php } ?>
                     </span>
-                    <input type="url" name="map_link" value="<?php echo $map_link; ?>"/>
+                    <input type="url" name="map_link" value="<?php echo esc_attr($map_link); ?>"/>
                 </label>
 		<p class="help-text">When using a map from Ride With GPS, it needs to be public and placed into the club account library. The link format needs to resemble this example: "https://ridewithgps.com/routes/36699009".</p>
             </div>

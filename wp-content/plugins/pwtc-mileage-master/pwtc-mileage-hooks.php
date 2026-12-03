@@ -214,6 +214,9 @@ function pwtc_mileage_get_rider_card_info($user_id, $rider_id = '') {
             return false;
         }
         $rider_id = get_field('rider_id', 'user_'.$user_id);
+        if (strlen(trim($rider_id)) == 0) {
+            return false;
+        }
         $lastname = $userdata->last_name;
         $firstname = $userdata->first_name;
         $family_id = '';

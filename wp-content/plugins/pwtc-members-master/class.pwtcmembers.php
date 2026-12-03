@@ -647,17 +647,19 @@ class PwtcMembers {
 
 	// Generates the [pwtc_member_directory] shortcode.
 	public static function shortcode_member_directory($atts) {
-		$a = shortcode_atts(array('limit' => 10, 'mode' => 'readonly', 'privacy' => 'off', 'showexpired' => 'off'), $atts);
+		$a = shortcode_atts(array('limit' => 10, 'mode' => 'readonly', 'showexpired' => 'off'), $atts);
 		$current_user = wp_get_current_user();
 		if ( 0 == $current_user->ID ) {
 			return '<div class="callout small warning"><p>Please log in to view the member directory.</p></div>';
 		}
 		else {
+			$user_info = get_userdata($current_user->ID);
+			$is_active_member = in_array('current_member', $user_info->roles);
+			if (!$is_active_member) {
+				return '<div class="callout small warning"><p>You must have an active membership to view the member directory.</p></div>';
+			}
 			$can_view_address = current_user_can(self::ACCESS_CAPABILITY);
 			$can_view_leaders = false;
-			if ($can_view_address) {
-				$a['privacy'] = 'off';
-			}
 			ob_start();
 	?>
 	<script type="text/javascript">
@@ -838,7 +840,6 @@ class PwtcMembers {
                 var action = "<?php echo admin_url('admin-ajax.php'); ?>";
 				var data = {
 					'action': 'pwtc_member_lookup',
-					'privacy': '<?php echo $a['privacy'] ?>',
 					'limit': <?php echo $a['limit'] ?>,
 					'showexpired': '<?php echo $a['showexpired'] ?>'
 				};
@@ -1326,23 +1327,42 @@ class PwtcMembers {
 	// Generates the [pwtc_member_delete_membership] shortcode.
 	public static function shortcode_delete_membership($atts) {
 		$current_user = wp_get_current_user();
-		if ( 0 == $current_user->ID ) {
-			return '<div class="callout warning"><p>User not logged in.</p></div>';
-		}
+
 		if (isset($_POST['pwtc_membership_delete_membership']) and isset($_POST['userid']) and $current_user->ID != 0) {
 			if (!isset($_POST['nonce_field']) or !wp_verify_nonce($_POST['nonce_field'], 'delete-membership-form')) {
 				wp_nonce_ays('');
 			}
-			if (intval($_POST['userid']) !== $current_user->ID) {
-				wp_nonce_ays('');
+			$userid = intval($_POST['userid']);
+			if ($userid != $current_user->ID) {
+				wp_die('Authorization failed.', 403);
 			}
 			if (isset($_POST['memberid'])) {
 				$id = intval($_POST['memberid']);
+				$membership = wc_memberships()->get_user_memberships_instance()->get_user_membership($id);
+				if ($membership === null) {
+					wp_die('Membership not found.', 403);
+				}
+				else if ($membership->get_user_id() != $userid) {
+					wp_die('User does not own membership.', 403);
+				}
+				else if ($membership->is_active()) {
+					wp_die('Membership is still active.', 403);
+				}
 				wc_memberships()->get_user_memberships_instance()->delete_related_data($id);
 				wc_memberships()->get_user_memberships_instance()->deleteUserMembership($id);
 			}
 			else if (isset($_POST['teamid'])) {
 				$id = intval($_POST['teamid']);
+				$team = wc_memberships_for_teams()->get_teams_handler_instance()->get_team($id);
+				if ($team === false) {
+					wp_die('Team not found.', 403);
+				}
+				else if (!$team->is_user_owner($userid)) {
+					wp_die('User does not own team.', 403);
+				}
+				else if (!$team->is_membership_expired()) {
+					wp_die('Team is still active.', 403);
+				}
 				wc_memberships_for_teams()->get_teams_handler_instance()->maybe_delete_related_data($id);
 				wc_memberships_for_teams()->get_teams_handler_instance()->deleteTeam($id);
 			}
@@ -1350,6 +1370,11 @@ class PwtcMembers {
 			wp_redirect(get_permalink(), 303);
 			exit;
 		}
+
+		if ( 0 == $current_user->ID ) {
+			return '<div class="callout warning"><p>User not logged in.</p></div>';
+		}
+
 		if (function_exists('wc_memberships_for_teams_get_teams')) {
 			$teams = wc_memberships_for_teams_get_teams($current_user->ID);
 		}
@@ -1548,92 +1573,93 @@ class PwtcMembers {
 			);		
 		}
 		else if (isset($_POST['limit']) and isset($_POST['showexpired'])) {
-			$exclude = false;
-			$hide = false;
-			$showexpired = false;
-			if (isset($_POST['privacy'])) {
-				if ($_POST['privacy'] == 'exclude') {
-					$exclude = true;
-				}
-				else if ($_POST['privacy'] == 'hide') {
-					$hide = true;
-				}
-			}
-			if ($_POST['showexpired'] == 'on') {
-				$showexpired = true;
-			}
-			$query_args = self::get_user_query_args($exclude, $showexpired);
-
-			$limit = intval($_POST['limit']);
-			$query_args['number'] = $limit;
-
-			$page_number = 1;
-			if (isset($_POST['page_number'])) {
-				$page_number = intval($_POST['page_number']);
-			}
-			if ($page_number == 1) {
-				$offset = 0;  
+			$user_info = get_userdata($current_user->ID);
+			$is_active_member = in_array('current_member', $user_info->roles);
+			if (!$is_active_member) {
+				$response = array(
+					'error' => 'Member fetch failed - user is not an active member.'
+				);		
 			}
 			else {
-				$offset = ($page_number-1)*$limit;
-			}
-			$query_args['offset'] = $offset;
-
-			$member_names = [];
-			$user_query = new WP_User_Query( $query_args );
-			$members = $user_query->get_results();
-			if ( !empty($members) ) {
-				foreach ( $members as $member ) {
-					$member_info = get_userdata( $member->ID );
-					if ($hide and get_field('directory_excluded', 'user_'.$member->ID)) {
-						$email = '*****';
-						$phone = '*****';
-					}
-					else {
-						if (!empty($member_info->user_email)) {
-							$email = '<a href="mailto:' . $member_info->user_email . '">' . $member_info->user_email . '</a>';
-						}
-						else {
-							$email = '';
-						}
-						if (!empty($member_info->billing_phone)) {
-							$phone = '<a href="tel:' . 
-								pwtc_members_strip_phone_number($member_info->billing_phone) . 
-								'">' . 
-								pwtc_members_format_phone_number($member_info->billing_phone) .
-								'</a>';
-						}
-						else {
-							$phone = '';
-						}
-					}
-					$has_avatar = false;
-					$avatar = get_user_meta($member->ID, 'wp_user_avatar', true);
-					if (!empty($avatar) and str_contains(print_r($avatar, true), 'avatar_url')) {
-						$has_avatar = true;
-					}
-					$member_names[] = [
-						'ID' => $member->ID,
-						'first_name' => $member_info->first_name,
-						'last_name' => $member_info->last_name,
-						'email' => $email,
-						'phone' => $phone,
-						'is_expired' => in_array('expired_member', $member_info->roles),
-						'is_ride_leader' => in_array('ride_leader', $member_info->roles),
-						'has_avatar' => $has_avatar
-					];
+				$exclude = true;
+				$hide = false;
+				$showexpired = false;
+				if ($_POST['showexpired'] == 'on') {
+					$showexpired = true;
 				}
-			}
-			
-			$total_users = $user_query->total_users;
-			$total_pages = ceil($user_query->total_users/$limit);
+				$query_args = self::get_user_query_args($exclude, $showexpired);
 
-			$response = array(
-				'members' => $member_names,
-				'total_pages' => $total_pages,
-				'page_number' => $page_number,
-				'total_users' => $total_users
-			);
+				$limit = intval($_POST['limit']);
+				$query_args['number'] = $limit;
+
+				$page_number = 1;
+				if (isset($_POST['page_number'])) {
+					$page_number = intval($_POST['page_number']);
+				}
+				if ($page_number == 1) {
+					$offset = 0;  
+				}
+				else {
+					$offset = ($page_number-1)*$limit;
+				}
+				$query_args['offset'] = $offset;
+
+				$member_names = [];
+				$user_query = new WP_User_Query( $query_args );
+				$members = $user_query->get_results();
+				if ( !empty($members) ) {
+					foreach ( $members as $member ) {
+						$member_info = get_userdata( $member->ID );
+						if ($hide and get_field('directory_excluded', 'user_'.$member->ID)) {
+							$email = '*****';
+							$phone = '*****';
+						}
+						else {
+							if (!empty($member_info->user_email)) {
+								$email = '<a href="mailto:' . $member_info->user_email . '">' . $member_info->user_email . '</a>';
+							}
+							else {
+								$email = '';
+							}
+							if (!empty($member_info->billing_phone)) {
+								$phone = '<a href="tel:' . 
+									pwtc_members_strip_phone_number($member_info->billing_phone) . 
+									'">' . 
+									pwtc_members_format_phone_number($member_info->billing_phone) .
+									'</a>';
+							}
+							else {
+								$phone = '';
+							}
+						}
+						$has_avatar = false;
+						$avatar = get_user_meta($member->ID, 'wp_user_avatar', true);
+						if (!empty($avatar) and str_contains(print_r($avatar, true), 'avatar_url')) {
+							$has_avatar = true;
+						}
+						$member_names[] = [
+							'ID' => $member->ID,
+							'first_name' => $member_info->first_name,
+							'last_name' => $member_info->last_name,
+							'email' => $email,
+							'phone' => $phone,
+							'is_expired' => in_array('expired_member', $member_info->roles),
+							'is_ride_leader' => in_array('ride_leader', $member_info->roles),
+							'has_avatar' => $has_avatar
+						];
+					}
+				}
+				
+				$total_users = $user_query->total_users;
+				$total_pages = ceil($user_query->total_users/$limit);
+
+				$response = array(
+					'members' => $member_names,
+					'total_pages' => $total_pages,
+					'page_number' => $page_number,
+					'total_users' => $total_users
+				);
+			}
 		}
 		else {
 			$response = array(
@@ -1704,10 +1730,11 @@ class PwtcMembers {
 		}	
 
 		if (isset($_POST['role'])) {
-			$role = $_POST['role'];
+			$role = sanitize_key($_POST['role']);
 			if ($role != 'all') {
-				if (substr($role, 0, 1) === "!") {
-					$not_role = substr($role, 1, strlen($role)-1);
+				if (substr($_POST['role'], 0, 1) === "!") {
+					// Excluding a role can only narrow the member list, so it is safe to allow.
+					$not_role = sanitize_key(substr($_POST['role'], 1));
 					if (isset($query_args['role__not_in'])) {
 						$query_args['role__not_in'][] = $not_role;
 					}
@@ -1715,8 +1742,10 @@ class PwtcMembers {
 						$query_args['role__not_in'] = [$not_role];
 					}
 				}
-				else {
-					$query_args['role__in'] = [$role];
+				else if (in_array($role, ['ride_leader'], true)) {
+					// Security: 'role' narrows the member-only role__in filter above instead of
+					// replacing it, so the directory can never list non-members or admins.
+					$query_args['role'] = $role;
 				}
 			}
 		}
@@ -1725,29 +1754,61 @@ class PwtcMembers {
 	}
 
 	public static function member_fetch_avatar_callback() {
-		if (isset($_POST['userid']) and isset($_POST['size'])) {
-			$userid = intval($_POST['userid']);
-			$size = intval($_POST['size']);
-			$member_info = get_userdata($userid);
-			if ($member_info === false) {
+		$current_user = wp_get_current_user();
+		if ( 0 == $current_user->ID ) {
+			$response = array(
+				'error' => 'Avatar fetch failed - user access denied.'
+			);		
+		}
+		else if (isset($_POST['userid']) and isset($_POST['size'])) {
+			$user_info = get_userdata($current_user->ID);
+			$is_active_member = in_array('current_member', $user_info->roles);
+			if (!$is_active_member) {
 				$response = array(
-					'userid' => $userid,
-					'error' => 'Address fetch failed - user ID ' . $userid . ' not valid.'
-				);
+					'error' => 'Avatar fetch failed - user is not an active member.'
+				);		
 			}
 			else {
-				$response = array(
-					'userid' => $userid,
-					'first_name' => $member_info->first_name,
-					'last_name' => $member_info->last_name,
-					'valid_member' => $valid_member
-				);
-				$response['avatar'] = get_avatar($userid, $size);
+				$userid = intval($_POST['userid']);
+				$size = intval($_POST['size']);
+				$member_info = get_userdata($userid);
+				if ($member_info === false) {
+					$response = array(
+						'userid' => $userid,
+						'error' => 'Avatar fetch failed - user ID ' . $userid . ' for member is not valid.'
+					);
+				}
+				else {
+					$is_active_member = in_array('current_member', $member_info->roles);
+					$is_expired_member = in_array('expired_member', $member_info->roles);
+					if ($is_active_member or $is_expired_member) {
+						if (get_field('directory_excluded', 'user_'.$userid)) {
+							$response = array(
+								'userid' => $userid,
+								'error' => 'Avatar fetch failed - member user ID ' . $userid . ' has requested privacy.'
+							);
+						}
+						else {
+							$response = array(
+								'userid' => $userid,
+								'first_name' => $member_info->first_name,
+								'last_name' => $member_info->last_name
+							);
+							$response['avatar'] = get_avatar($userid, $size);
+						}
+					}
+					else {
+						$response = array(
+							'userid' => $userid,
+							'error' => 'Avatar fetch failed - user ID ' . $userid . ' is not a current or expired member.'
+						);
+					}
+				}
 			}
 		}
 		else {
 			$response = array(
-				'error' => 'Address fetch failed - AJAX arguments missing.'
+				'error' => 'Avatar fetch failed - AJAX arguments missing.'
 			);		
 		}
 		echo wp_json_encode($response);
@@ -1770,52 +1831,69 @@ class PwtcMembers {
 				);
 			}
 			else {
-				$family = '';
-				if (function_exists('wc_memberships_for_teams_get_teams')) {
-					$teams = wc_memberships_for_teams_get_teams($userid);
-					if ($teams && !empty($teams)) {
-						foreach ( $teams as $team ) {
-							$family .= ' ' . $team->get_name();
-							if ($team->is_user_owner($userid)) {
-								$family .= ' (owner)';
+				$is_active_member = in_array('current_member', $member_info->roles);
+				$is_expired_member = in_array('expired_member', $member_info->roles);
+				if ($is_active_member or $is_expired_member) {
+					if (get_field('directory_excluded', 'user_'.$userid)) {
+						$response = array(
+							'userid' => $userid,
+							'error' => 'Address fetch failed - member user ID ' . $userid . ' has requested privacy.'
+						);
+					}
+					else {
+						$family = '';
+						if (function_exists('wc_memberships_for_teams_get_teams')) {
+							$teams = wc_memberships_for_teams_get_teams($userid);
+							if ($teams && !empty($teams)) {
+								foreach ( $teams as $team ) {
+									$family .= ' ' . $team->get_name();
+									if ($team->is_user_owner($userid)) {
+										$family .= ' (owner)';
+									}
+								}
 							}
 						}
-					}
-				}
-				$valid_member = false;
-				if (function_exists('wc_memberships_get_user_memberships')) {
-					$memberships = wc_memberships_get_user_memberships($userid);
-					if (!empty($memberships)) {
-						if (function_exists('pwtc_mileage_get_rider_card_info')) {
-							$valid_member = true;
+						$valid_member = false;
+						if (function_exists('wc_memberships_get_user_memberships')) {
+							$memberships = wc_memberships_get_user_memberships($userid);
+							if (!empty($memberships)) {
+								if (function_exists('pwtc_mileage_get_rider_card_info')) {
+									$valid_member = true;
+								}
+							}
+						}		
+						$riderid = get_field('rider_id', 'user_'.$userid);
+						if (!$riderid) {
+							$riderid = '';
 						}
+						$phone = get_user_meta($userid, 'billing_phone', true);
+						if (!empty($phone)) {
+							$phone = pwtc_members_format_phone_number($phone);
+						}
+						$response = array(
+							'userid' => $userid,
+							'first_name' => $member_info->first_name,
+							'last_name' => $member_info->last_name,
+							'email' => $member_info->user_email,
+							'riderid' => $riderid,
+							'street1' => get_user_meta($userid, 'billing_address_1', true),
+							'street2' => get_user_meta($userid, 'billing_address_2', true), 
+							'city' => get_user_meta($userid, 'billing_city', true), 
+							'state' => get_user_meta($userid, 'billing_state', true), 
+							'country' => get_user_meta($userid, 'billing_country', true), 
+							'zipcode' => get_user_meta($userid, 'billing_postcode', true), 
+							'phone' => $phone,
+							'family' => $family,
+							'valid_member' => $valid_member
+						);
 					}
-				}		
-				$riderid = get_field('rider_id', 'user_'.$userid);
-				if (!$riderid) {
-					$riderid = '';
 				}
-				$phone = get_user_meta($userid, 'billing_phone', true);
-				if (!empty($phone)) {
-					$phone = pwtc_members_format_phone_number($phone);
+				else {
+					$response = array(
+						'userid' => $userid,
+						'error' => 'Address fetch failed - user ID ' . $userid . ' is not a current or expired member.'
+					);
 				}
-				$response = array(
-					'userid' => $userid,
-					'first_name' => $member_info->first_name,
-					'last_name' => $member_info->last_name,
-					'email' => $member_info->user_email,
-					'riderid' => $riderid,
-					'street1' => get_user_meta($userid, 'billing_address_1', true),
-					'street2' => get_user_meta($userid, 'billing_address_2', true), 
-					'city' => get_user_meta($userid, 'billing_city', true), 
-					'state' => get_user_meta($userid, 'billing_state', true), 
-					'country' => get_user_meta($userid, 'billing_country', true), 
-					'zipcode' => get_user_meta($userid, 'billing_postcode', true), 
-					'phone' => $phone,
-					'family' => $family,
-					'valid_member' => $valid_member
-				);
-				//$response['avatar'] = get_avatar($userid, 128);
 			}
 		}
 		else {
