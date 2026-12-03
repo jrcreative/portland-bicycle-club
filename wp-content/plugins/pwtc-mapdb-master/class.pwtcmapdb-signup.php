@@ -78,8 +78,17 @@ class PwtcMapdb_Signup {
 					return;
 				}
 
-				if (!$is_admin and !$is_ride_leader and !$is_road_captain and !$is_statistician) {
-					return;
+				$leaders = PwtcMapdb::get_leader_userids($rideid);
+
+				if (!$is_admin and !$is_road_captain and !$is_statistician) {
+					if ($is_ride_leader) {
+						if (!in_array($current_user->ID, $leaders)) {
+							return;
+						}
+					}
+					else {
+						return;
+					}
 				}
 
 				$unused_rows = 0;
@@ -103,7 +112,6 @@ class PwtcMapdb_Signup {
 				$ride_title = $post->post_title;
 				$date = DateTime::createFromFormat('Y-m-d H:i:s', get_field(PwtcMapdb::RIDE_DATE, $rideid));
 				$ride_date = $date->format('m/d/Y g:ia');
-				$leaders = PwtcMapdb::get_leader_userids($rideid);
 				$mode = self::get_signup_mode($rideid);
 				$ride_leader = '';
 				if (count($leaders) > 0) {
@@ -436,6 +444,9 @@ class PwtcMapdb_Signup {
 			if (!isset($_POST['nonce_field']) or !wp_verify_nonce($_POST['nonce_field'], 'signup-view-form')) {
 				wp_nonce_ays('');
 			}
+
+			//TODO: check that user is logged on and can edit published rides or is the statistician
+			//TODO: check that user is a ride leader for this ride.
 
 			if (isset($_POST['ride_signup_mode'])) {
 				delete_post_meta($postid, PwtcMapdb::RIDE_SIGNUP_MODE);
