@@ -1692,8 +1692,8 @@ class PwtcMembers {
 				'relation' => 'OR',
 				[
 					'key'     => 'directory_excluded',
-					'value'   => '0',
-					'compare' => '='   	
+					'value'   => '1',
+					'compare' => '!='   	
 				],
 				[
 					'key'     => 'directory_excluded',
