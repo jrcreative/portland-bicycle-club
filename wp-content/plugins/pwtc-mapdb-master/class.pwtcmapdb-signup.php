@@ -503,24 +503,24 @@ class PwtcMapdb_Signup {
 			
 			if (isset($_POST['nonmember_signup'])) {
 				$signup_id = time() - self::TIMESTAMP_OFFSET;
-				$signup_name = $_POST['nonmember_signup'];
+				$signup_name = sanitize_text_field(wp_unslash($_POST['nonmember_signup']));
 				$phone = '';
 				if (isset($_POST['nonmember_phone'])) {
-					$phone = $_POST['nonmember_phone'];
+					$phone = sanitize_text_field(wp_unslash($_POST['nonmember_phone']));
 					if (function_exists('pwtc_members_format_phone_number')) {
 						$phone = pwtc_members_format_phone_number($phone);
 					}
 				}
 				$contact_phone = '';
 				if (isset($_POST['nonmember_contact_phone'])) {
-					$contact_phone = $_POST['nonmember_contact_phone'];
+					$contact_phone = sanitize_text_field(wp_unslash($_POST['nonmember_contact_phone']));
 					if (function_exists('pwtc_members_format_phone_number')) {
 						$contact_phone = pwtc_members_format_phone_number($contact_phone);
 					}
 				}
 				$contact_name = '';
 				if (isset($_POST['nonmember_contact_name'])) {
-					$contact_name = $_POST['nonmember_contact_name'];
+					$contact_name = sanitize_text_field(wp_unslash($_POST['nonmember_contact_name']));
 				}
 				self::delete_all_nonmember_signups($postid, $signup_id);
 				$value = json_encode(array('signup_id' => $signup_id, 'name' => $signup_name, 'phone' => $phone, 'contact_phone' => $contact_phone, 'contact_name' => $contact_name, 'attended' => true));
@@ -1112,10 +1112,11 @@ class PwtcMapdb_Signup {
 			$postid = intval($_POST['postid']);
 			$signup_limit = self::get_signup_limit($postid);
 			$nonce = $_POST['nonce'];
-			$signup_name = $_POST['signup_name'];
-			$signup_phone = $_POST['signup_phone'];
-			$contact_phone = $_POST['signup_contact_phone'];
-			$contact_name = $_POST['signup_contact_name'];
+			// Security: sanitize anonymous input before it is stored and shown to ride leaders.
+			$signup_name = sanitize_text_field(wp_unslash($_POST['signup_name']));
+			$signup_phone = sanitize_text_field(wp_unslash($_POST['signup_phone']));
+			$contact_phone = sanitize_text_field(wp_unslash($_POST['signup_contact_phone']));
+			$contact_name = sanitize_text_field(wp_unslash($_POST['signup_contact_name']));
 			$override = $_POST['override'];
 			$names = explode(" ", $signup_name);
 			if (!wp_verify_nonce($nonce, 'pwtc_mapdb_accept_nonmember_signup')) {
@@ -1473,7 +1474,7 @@ class PwtcMapdb_Signup {
 		$contact_name = trim(get_field(PwtcMapdb::USER_EMER_NAME, 'user_'.$userid));
 		$contact = $contact_phone;
 		if (!empty($contact_name)) {
-			$contact .= ' (' . $contact_name . ')';
+			$contact .= ' (' . ($use_link ? esc_html($contact_name) : $contact_name) . ')';
 		}
 		return $contact;
 	}
@@ -1493,7 +1494,7 @@ class PwtcMapdb_Signup {
 		}
 		$contact = $contact_phone;
 		if (!empty($contact_name)) {
-			$contact .= ' (' . $contact_name . ')';
+			$contact .= ' (' . ($use_link ? esc_html($contact_name) : $contact_name) . ')';
 		}
 		return $contact;
 	}

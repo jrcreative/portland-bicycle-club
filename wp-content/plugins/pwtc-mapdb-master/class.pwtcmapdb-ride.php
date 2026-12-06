@@ -926,8 +926,23 @@ class PwtcMapdb_Ride {
 		if (isset($_POST['postid']) and isset($_POST['title']) and $current_user->ID != 0) {
 			if (!isset($_POST['nonce_field']) or !wp_verify_nonce($_POST['nonce_field'], 'ride-leader-edit-form')) {
 				wp_nonce_ays('');
-			}				
+			}
 			$postid = intval($_POST['postid']);
+
+			// Same checks the form display does: a published, unfinished ride led by this user.
+			if (get_post_type($postid) != PwtcMapdb::POST_TYPE_RIDE) {
+				wp_die('This post is not a scheduled ride.', 403);
+			}
+			if (get_post_status($postid) != 'publish') {
+				wp_die('This scheduled ride is not published.', 403);
+			}
+			if (PwtcMapdb::get_ride_start_time($postid) < PwtcMapdb::get_current_time()) {
+				wp_die('This scheduled ride has already finished.', 403);
+			}
+			if (!in_array($current_user->ID, PwtcMapdb::get_leader_userids($postid))) {
+				wp_die('You are not a leader of this scheduled ride.', 403);
+			}
+
 			$title = trim($_POST['title']);
 			$my_post = array(
 				'ID' => $postid,

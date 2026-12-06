@@ -1730,10 +1730,11 @@ class PwtcMembers {
 		}	
 
 		if (isset($_POST['role'])) {
-			$role = $_POST['role'];
+			$role = sanitize_key($_POST['role']);
 			if ($role != 'all') {
-				if (substr($role, 0, 1) === "!") {
-					$not_role = substr($role, 1, strlen($role)-1);
+				if (substr($_POST['role'], 0, 1) === "!") {
+					// Excluding a role can only narrow the member list, so it is safe to allow.
+					$not_role = sanitize_key(substr($_POST['role'], 1));
 					if (isset($query_args['role__not_in'])) {
 						$query_args['role__not_in'][] = $not_role;
 					}
@@ -1741,8 +1742,10 @@ class PwtcMembers {
 						$query_args['role__not_in'] = [$not_role];
 					}
 				}
-				else {
-					$query_args['role__in'] = [$role];
+				else if (in_array($role, ['ride_leader'], true)) {
+					// Security: 'role' narrows the member-only role__in filter above instead of
+					// replacing it, so the directory can never list non-members or admins.
+					$query_args['role'] = $role;
 				}
 			}
 		}
