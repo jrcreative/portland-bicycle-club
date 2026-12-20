@@ -88,7 +88,7 @@ add_action('init', function() {
 
 add_action('template_redirect', function(){
     $current_post_type = get_post_type();
-    if(in_array($current_post_type, ['ride_maps', 'ride_templates']) && !is_user_logged_in()) {
+    if(in_array($current_post_type, ['ride_maps', 'ride_template']) && !is_user_logged_in()) {
         wp_safe_redirect(get_site_url());
     }
 });
